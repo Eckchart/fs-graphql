@@ -106,10 +106,18 @@ const typeDefs = /* GraphQL */ `
     id: ID
   }
 
+  type Author {
+    name: String!
+    born: Int
+    id: ID
+    bookCount: Int!
+  }
+
   type Query {
     bookCount: Int!
     authorCount: Int!
     allBooks: [Book!]!
+    allAuthors: [Author!]!
   }
 `
 
@@ -120,6 +128,13 @@ const resolvers = {
     authorCount: () => authors.length,
 
     allBooks: () => books,
+
+    allAuthors: () => (
+      authors.map((author) => ({
+        ...author,
+        bookCount: books.filter((book) => book.author === author.name).length
+      })
+    ))
   },
 }
 
