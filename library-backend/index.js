@@ -128,10 +128,16 @@ const typeDefs = /* GraphQL */ `
       published: Int!,
       genres: [String!]!
     ): Book
+
+    editAuthor(name: String!, setBornTo: Int!): Author
   }
 `
 
 const resolvers = {
+  Author: {
+    bookCount: (root) => books.filter((book) => book.author === root.name).length
+  },
+  
   Query: {
     bookCount: () => books.length,
 
@@ -153,12 +159,7 @@ const resolvers = {
       return books.filter((book) => book.genres.includes(args.genre))
     },
 
-    allAuthors: () => (
-      authors.map((author) => ({
-        ...author,
-        bookCount: books.filter((book) => book.author === author.name).length
-      })
-    ))
+    allAuthors: () => authors
   },
 
   Mutation: {
@@ -172,6 +173,19 @@ const resolvers = {
       const newBook = { ...args, id: uuid() }
       books = books.concat(newBook)
       return newBook
+    },
+
+    editAuthor: (root, args) => {
+      const authorToUpdate = authors.find((author) => author.name === args.name)
+      if (!authorToUpdate) {
+        return null
+      }
+
+      const updatedAuthor = { ...authorToUpdate, born: args.setBornTo }
+      authors = authors.map((author) => (
+        author.name === args.name ? updatedAuthor : author
+      ))
+      return updatedAuthor
     }
   }
 }
