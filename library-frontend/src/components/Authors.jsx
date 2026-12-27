@@ -1,12 +1,23 @@
+import { ALL_AUTHORS } from "../queries";
+import { useQuery } from "@apollo/client/react";
+
 const Authors = (props) => {
+  const result = useQuery(ALL_AUTHORS)
+
   if (!props.show) {
     return null
   }
-  const authors = []
+
+  if (result.loading) {
+    return <div>Loading...</div>
+  }
+
+  const authors = result.data.allAuthors
 
   return (
     <div>
       <h2>authors</h2>
+
       <table>
         <tbody>
           <tr>
@@ -14,6 +25,7 @@ const Authors = (props) => {
             <th>born</th>
             <th>books</th>
           </tr>
+
           {authors.map((a) => (
             <tr key={a.id}>
               <td>{a.name}</td>
