@@ -1,6 +1,8 @@
 const { GraphQLError } = require('graphql')
 const Book = require('./models/book')
 const Author = require('./models/author')
+const User = require('./models/user')
+const jwt = require('jsonwebtoken')
 
 const resolvers = {
   Author: {
@@ -34,11 +36,21 @@ const resolvers = {
       return Book.find({ genres: args.genre }).populate('author')
     },
 
-    allAuthors: async () => Author.find({})
+    allAuthors: async () => Author.find({}),
+
+    me: (root, args, context) => context.curUser
   },
 
   Mutation: {
-    addBook: async (root, args) => {
+    addBook: async (root, args, context) => {
+      if (!context.curUser) {
+        throw new GraphQLError("Not authenticated", {
+          extensions: {
+            code: "NOT_AUTHENTICATED"
+          }
+        })
+      }
+      
       let author = await Author.findOne({ name: args.author });
       if (!author) {
         // add author
@@ -71,7 +83,15 @@ const resolvers = {
       return newBook;
     },
 
-    editAuthor: async (root, args) => {
+    editAuthor: async (root, args, context) => {
+      if (!context.curUser) {
+        throw new GraphQLError("Not authenticated", {
+          extensions: {
+            code: "NOT_AUTHENTICATED"
+          }
+        })
+      }
+
       const author = await Author.findOne({ name: args.name });
       if (!author) {
         return null;
@@ -90,6 +110,42 @@ const resolvers = {
         });
       }
       return author;
+    },
+
+    createUser: async (root, args) => {
+      const user = new User(args)
+      try {
+        await user.save()
+      } catch (error) {
+        throw new GraphQLError(`Error when creating user: ${error.message}`, {
+          extensions: {
+            code: "BAD_USER_INPUT",
+            invalidArgs: args,
+            error
+          }
+        })
+      }
+      return user
+    },
+
+    login: async (root, args) => {
+      const user = await User.findOne({ username: args.username })
+      if (!(user && args.password === "secret")) {
+        throw new GraphQLError("Wrong credentials", {
+          extensions: {
+            code: "BAD_USER_INPUT"
+          }
+        })
+      }
+
+      // need to pass a simple (plain) javascript object to `jwt.sign()`.
+      const userForToken = {
+        username: user.username,
+        favoriteGenre: user.favoriteGenre,
+        id: user._id
+      }
+      const token = jwt.sign(userForToken, process.env.JWT_SECRET)
+      return { value: token }
     }
   }
 }
