@@ -4,7 +4,7 @@ const Author = require('./models/author')
 
 const resolvers = {
   Author: {
-    // bookCount: (root) => books.filter((book) => book.author === root.name).length//todo
+    bookCount: async (parent) => Book.countDocuments({ author: parent._id })
   },
   
   Query: {
@@ -14,20 +14,24 @@ const resolvers = {
 
     allBooks: async (root, args) => {
       if (!(args.author || args.genre)) {
-        return Book.find({})
+        return Book.find({}).populate('author')
       }
-      return null
-      //todo
-      // if (args.author && args.genre) {
-      //   return books.filter((book) => (
-      //     book.author === args.author && book.genres.includes(args.genre)
-      //   ))
-      // }
-      // if (args.author) {
-      //   return books.filter((book) => book.author === args.author)
-      // }
-      // // args.genre is the only defined field of `args` by this point.
-      // return books.filter((book) => book.genres.includes(args.genre))
+      if (args.author && args.genre) {
+        const author = await Author.findOne({ name: args.author })
+        if (!author) {
+          return []
+        }
+        return Book.find({ author: author._id, genres: args.genre }).populate('author')
+      }
+      if (args.author) {
+        const author = await Author.findOne({ name: args.author })
+        if (!author) {
+          return []
+        }
+        return Book.find({ author: author._id }).populate('author')
+      }
+      // args.genre is the only defined field of `args` by this point.
+      return Book.find({ genres: args.genre }).populate('author')
     },
 
     allAuthors: async () => Author.find({})
@@ -47,17 +51,15 @@ const resolvers = {
       return newBook
     },
 
-    editAuthor: (root, args) => {
-      const authorToUpdate = authors.find((author) => author.name === args.name)
-      if (!authorToUpdate) {
+    editAuthor: async (root, args) => {
+      const author = await Author.findOne({ name: args.name })
+      if (!author) {
         return null
       }
 
-      const updatedAuthor = { ...authorToUpdate, born: args.setBornTo }
-      authors = authors.map((author) => (
-        author.name === args.name ? updatedAuthor : author
-      ))
-      return updatedAuthor
+      author.born = args.setBornTo
+      await author.save()
+      return author
     }
   }
 }

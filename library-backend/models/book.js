@@ -2,8 +2,8 @@ const mongoose = require('mongoose')
 
 const schema = new mongoose.Schema({
   title: {
-    type: String,
     required: true,
+    type: String,
     unique: true,
     minlength: 5,
   },
@@ -11,6 +11,7 @@ const schema = new mongoose.Schema({
     type: Number,
   },
   author: {
+    required: true,
     type: mongoose.Schema.Types.ObjectId,
     ref: 'Author',
   },
