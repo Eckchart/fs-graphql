@@ -24,8 +24,8 @@ const startServer = (port) => {
     listen: { port },
     context: async ({ req }) => {
       const authHeader = req.headers.authorization
-      const curUser = await getTokenFromAuthHeader(authHeader)
-      return { curUser }
+      const currentUser = await getTokenFromAuthHeader(authHeader)
+      return { currentUser }
     }
   }).then(({ url }) => {
     console.log(`Server ready at ${url}`);

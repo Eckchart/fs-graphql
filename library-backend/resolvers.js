@@ -38,12 +38,12 @@ const resolvers = {
 
     allAuthors: async () => Author.find({}),
 
-    me: (root, args, context) => context.curUser
+    me: (root, args, context) => context.currentUser
   },
 
   Mutation: {
     addBook: async (root, args, context) => {
-      if (!context.curUser) {
+      if (!context.currentUser) {
         throw new GraphQLError("Not authenticated", {
           extensions: {
             code: "NOT_AUTHENTICATED"
@@ -84,7 +84,7 @@ const resolvers = {
     },
 
     editAuthor: async (root, args, context) => {
-      if (!context.curUser) {
+      if (!context.currentUser) {
         throw new GraphQLError("Not authenticated", {
           extensions: {
             code: "NOT_AUTHENTICATED"
@@ -146,7 +146,17 @@ const resolvers = {
       }
       const token = jwt.sign(userForToken, process.env.JWT_SECRET)
       return { value: token }
-    }
+    },
+
+    _resetDatabase: async () => {
+      if (process.env.NODE_ENV !== 'test') {
+        throw new GraphQLError('_resetDatabase is only available in test mode')
+      }
+      await Author.deleteMany({})
+      await Book.deleteMany({})
+      await User.deleteMany({})
+      return true
+    },
   }
 }
 
