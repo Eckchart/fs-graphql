@@ -27,7 +27,9 @@ const BirthYearForm = ({ authors }) => {
         <div>
           <label>
             name
-            <select required value={name} onChange={({ target }) => setName(target.value)}>
+
+            {/* the tests wanted to have this `name` property here */}
+            <select name="name" required value={name} onChange={({ target }) => setName(target.value)}>
               <option value="" disabled>Select an author</option>
               {authors.map((author) =>
                 <option key={author.id} value={author.name}>{author.name}</option>

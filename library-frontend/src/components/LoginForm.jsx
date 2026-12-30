@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useMutation } from "@apollo/client/react";
 import { LOGIN } from "../queries";
 
-const LoginForm = ({ setToken, show }) => {
+const LoginForm = ({ setToken, setError, show }) => {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
 
@@ -15,6 +15,8 @@ const LoginForm = ({ setToken, show }) => {
       setUsername('')
       setPassword('')
     },
+
+    onError: (error) => setError(error.message)
   });
 
   if (!show) {

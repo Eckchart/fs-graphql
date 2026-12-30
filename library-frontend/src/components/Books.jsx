@@ -1,22 +1,47 @@
 import { ALL_BOOKS } from "../queries";
 import { useQuery } from "@apollo/client/react";
+import { useState } from "react";
 
 const Books = (props) => {
-  const result = useQuery(ALL_BOOKS)
-  
+  const [selectedGenre, setSelectedGenre] = useState(null);
+  const allBooksResult = useQuery(ALL_BOOKS);
+  const filteredResult = useQuery(ALL_BOOKS, {
+    variables: selectedGenre ? { genre: selectedGenre } : {},
+
+    // need this e.g. when we select genre_X, then the query
+    // `allBooks(genre: genre_X)` will be cached. Then we select
+    // genre_Y (genre_Y !== genre_X), AND add a new book with genre_X.
+    // Then we go back to the `books` page and select (previously,
+    // genre_Y was selected) genre_X. Then, we *WON'T* see the newly added book
+    // with genre_X, because the query `allBooks(genre: genre_X)` was cached
+    // *WITHOUT* our newly added book, so we must force Apollo client to
+    // execute the query `allBooks(genre: genre_X)` against our GraphQL
+    // server and skip the cache.
+    fetchPolicy: 'network-only'
+  });
+
   if (!props.show) {
-    return null
+    return null;
   }
 
-  if (result.loading) {
-    return <div>Loading...</div>
+  if (filteredResult.loading || allBooksResult.loading) {
+    return <div>Loading...</div>;
   }
 
-  const books = result.data.allBooks
+  const filteredBooks = filteredResult.data.allBooks;
+  const uniqueGenres = [
+    ...new Set(allBooksResult.data.allBooks.flatMap((book) => book.genres))
+  ];
 
   return (
     <div>
       <h2>books</h2>
+      {selectedGenre && (
+        <p>
+          in genre <b>{selectedGenre}</b>
+        </p>
+      )}
+      {!selectedGenre && <p><b>all genres</b></p>}
 
       <table>
         <tbody>
@@ -26,7 +51,7 @@ const Books = (props) => {
             <th>published</th>
           </tr>
 
-          {books.map((a) => (
+          {filteredBooks.map((a) => (
             <tr key={a.id}>
               <td>{a.title}</td>
               <td>{a.author.name}</td>
@@ -35,8 +60,17 @@ const Books = (props) => {
           ))}
         </tbody>
       </table>
-    </div>
-  )
-}
 
-export default Books
+      <div>
+        {uniqueGenres.map((genre) => (
+          <button key={genre} onClick={() => setSelectedGenre(genre)}>
+            {genre}
+          </button>
+        ))}
+        <button onClick={() => setSelectedGenre(null)}>all genres</button>
+      </div>
+    </div>
+  );
+};
+
+export default Books;

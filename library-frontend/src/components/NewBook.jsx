@@ -12,7 +12,11 @@ const NewBook = (props) => {
   const [addBook] = useMutation(CREATE_BOOK, {
     refetchQueries: [
       { query: ALL_AUTHORS },
-      { query: ALL_BOOKS }
+
+      // writing it like this makes it find and refetch every
+      // useQuery(ALL_BOOKS) *currently in use*, with ANY
+      // variables they may have.
+      ALL_BOOKS
     ]
   })
 

@@ -19,6 +19,17 @@ export const ALL_BOOKS = gql`
         name
       }
       published
+      genres
+      id
+    }
+  }
+`
+
+export const ME = gql`
+  query {
+    me {
+      username
+      favoriteGenre
       id
     }
   }
@@ -28,10 +39,10 @@ export const CREATE_BOOK = gql`
   mutation addBook($title: String!, $author: String!, $published: Int!, $genres: [String!]!) {
     addBook(title: $title, author: $author, published: $published, genres: $genres) {
       title
-      published
       author {
         name
       }
+      published
       genres
       id
     }
