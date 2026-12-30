@@ -5,7 +5,7 @@ export const ALL_AUTHORS = gql`
     allAuthors {
       name
       born
-      # bookCount
+      bookCount
       id
     }
   }
@@ -29,7 +29,9 @@ export const CREATE_BOOK = gql`
     addBook(title: $title, author: $author, published: $published, genres: $genres) {
       title
       published
-      author
+      author {
+        name
+      }
       genres
       id
     }
@@ -42,6 +44,14 @@ export const SET_BIRTHYEAR = gql`
       name
       born
       id
+    }
+  }
+`
+
+export const LOGIN = gql`
+  mutation login($username: String!, $password: String!) {
+    login(username: $username, password: $password) {
+      value
     }
   }
 `
