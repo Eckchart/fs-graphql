@@ -17,7 +17,7 @@ const App = () => {
     localStorage.removeItem("userToken");
     setToken(null);
     setPage("authors");
-    client.resetStore(); // reset cache
+    client.resetStore();  // reset cache
   };
 
   return (
